@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: dim_drivers
+    description: "Dimensión de pilotos."
+    columns:
+      - name: driver_id
+        data_tests: [unique, not_null]
+
+  - name: dim_circuits
+    description: "Dimensión de circuitos, con los datos más recientes de cada uno."
+    columns:
+      - name: circuit_id
+        data_tests: [unique, not_null]
+
+  - name: fct_race_results
+    description: "Hecho: una fila por piloto y carrera, con banderas de negocio (ganador, podio, abandono)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: result_id
+        data_type: varchar
+        data_tests: [unique, not_null]
+      - name: race_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: driver_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_drivers')
+                field: driver_id
+      - name: constructor_id
+        data_type: varchar
+        data_tests: [not_null]
+      - name: circuit_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_circuits')
+                field: circuit_id
+      - name: season
+        data_type: integer
+      - name: race_round
+        data_type: integer
+      - name: race_date
+        data_type: date
+      - name: race_start_utc
+        data_type: timestamp
+      - name: grid_position
+        data_type: integer
+        description: "0 = salida desde pits"
+      - name: finish_position
+        data_type: integer
+      - name: finish_position_text
+        data_type: varchar
+      - name: points
+        data_type: double
+      - name: laps_completed
+        data_type: integer
+      - name: status
+        data_type: varchar
+      - name: race_time_ms
+        data_type: bigint
+      - name: fastest_lap_rank
+        data_type: integer
+      - name: is_winner
+        data_type: boolean
+        data_tests: [not_null]
+      - name: is_podium
+        data_type: boolean
+      - name: started_from_pit_lane
+        data_type: boolean
+      - name: is_dnf
+        data_type: boolean
