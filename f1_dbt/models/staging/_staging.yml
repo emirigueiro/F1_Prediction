@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_races
+    description: "Calendario de carreras (incluye las futuras de la temporada en curso)."
+    columns:
+      - name: race_id
+        data_tests: [unique, not_null]
+      - name: season
+        data_tests: [not_null]
+      - name: circuit_id
+        data_tests: [not_null]
+
+  - name: stg_drivers
+    description: "Un registro por piloto (histórico completo)."
+    columns:
+      - name: driver_id
+        data_tests: [unique, not_null]
+
+  - name: stg_results
+    description: "Una fila por piloto y carrera (resultado final)."
+    columns:
+      - name: result_id
+        data_tests: [unique, not_null]
+      - name: race_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_races')
+                field: race_id
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_drivers')
+                field: driver_id
+      - name: constructor_id
+        data_tests: [not_null]

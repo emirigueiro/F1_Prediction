@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: f1_raw
+    description: "Datos crudos de Jolpica-F1 cargados por ingest/ingest_f1.py"
+    schema: raw
+    tables:
+      - name: races
+      - name: results
+      - name: drivers
