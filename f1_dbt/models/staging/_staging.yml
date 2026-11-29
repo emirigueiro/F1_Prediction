@@ -38,3 +38,23 @@ models:
                 field: driver_id
       - name: constructor_id
         data_tests: [not_null]
+
+  - name: stg_qualifying
+    description: "Una fila por piloto y carrera (sesión de clasificación)."
+    columns:
+      - name: qualifying_id
+        data_tests: [unique, not_null]
+      - name: race_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_races')
+                field: race_id
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_drivers')
+                field: driver_id        

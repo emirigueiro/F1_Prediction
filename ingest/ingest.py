@@ -46,6 +46,7 @@ ENDPOINTS = {
     for e in [
         Endpoint("races", "{season}/races/", "RaceTable", "Races"),
         Endpoint("results", "{season}/results/", "RaceTable", "Races", child_key="Results"),
+        Endpoint("qualifying", "{season}/qualifying/", "RaceTable", "Races", child_key="QualifyingResults"),
         Endpoint("drivers", "drivers/", "DriverTable", "Drivers", per_season=False),
     ]
 }

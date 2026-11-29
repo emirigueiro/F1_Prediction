@@ -7,4 +7,5 @@ sources:
     tables:
       - name: races
       - name: results
+      - name: qualifying
       - name: drivers
