@@ -81,30 +81,42 @@ models:
 
   - name: fct_driver_race_features
     description: >
-          Una fila por piloto y carrera. Las features usan solo información previa a la
-          carrera (clasificación y carreras anteriores); is_winner, is_podium y
-          finish_position son los targets.
+      Una fila por piloto y carrera. Las features usan solo información previa a la
+      carrera (clasificación y carreras anteriores); is_winner, is_podium y
+      finish_position son los targets.
     columns:
       - name: result_id
         data_tests: [unique, not_null]
       - name: is_winner
-        data_tests: [not_null]
+        description: "Target. Es NULL en la próxima carrera, que todavía no se corrió."
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_upcoming"
+      - name: is_upcoming
+        data_tests: [not_null]     
 
 unit_tests:
   - name: test_rolling_features_exclude_current_race
-    description: "La media móvil de cada carrera usa solo las carreras anteriores del piloto."
+    description: >
+      La media móvil de cada carrera usa solo las carreras anteriores del piloto,
+      también en la fila de la próxima carrera (is_upcoming).
     model: fct_driver_race_features
     given:
       - input: ref('fct_race_results')
         rows:
           - {result_id: r1, race_id: '2024-1', season: 2024, race_round: 1, driver_id: d1, constructor_id: c1, circuit_id: x, finish_position: 1, points: 25, is_dnf: false, is_podium: true, is_winner: true}
           - {result_id: r2, race_id: '2024-2', season: 2024, race_round: 2, driver_id: d1, constructor_id: c1, circuit_id: x, finish_position: 5, points: 10, is_dnf: false, is_podium: false, is_winner: false}
-          - {result_id: r3, race_id: '2024-3', season: 2024, race_round: 3, driver_id: d1, constructor_id: c1, circuit_id: x, finish_position: 3, points: 15, is_dnf: false, is_podium: true, is_winner: false}
+          - {result_id: r3, race_id: '2024-3', season: 2024, race_round: 3, driver_id: d1, constructor_id: c1, circuit_id: x, finish_position: 3, points: 16, is_dnf: false, is_podium: true, is_winner: false}
       - input: ref('stg_qualifying')
         rows:
           - {race_id: '2024-1', driver_id: d1, qualifying_position: 1, best_qualifying_seconds: 80.0}
+      - input: ref('int_upcoming_entries')
+        rows:
+          - {result_id: r4, race_id: '2024-4', season: 2024, race_round: 4, driver_id: d1, constructor_id: c1, circuit_id: x}
     expect:
       rows:
-        - {result_id: r1, driver_prior_races: 0, avg_finish_last5: null, avg_points_last5: null}
-        - {result_id: r2, driver_prior_races: 1, avg_finish_last5: 1.0,  avg_points_last5: 25.0}
-        - {result_id: r3, driver_prior_races: 2, avg_finish_last5: 3.0,  avg_points_last5: 17.5}
+        - {result_id: r1, driver_prior_races: 0, avg_finish_last5: null, avg_points_last5: null, is_upcoming: false}
+        - {result_id: r2, driver_prior_races: 1, avg_finish_last5: 1.0,  avg_points_last5: 25.0, is_upcoming: false}
+        - {result_id: r3, driver_prior_races: 2, avg_finish_last5: 3.0,  avg_points_last5: 17.5, is_upcoming: false}
+        - {result_id: r4, driver_prior_races: 3, avg_finish_last5: 3.0,  avg_points_last5: 17.0, is_upcoming: true}

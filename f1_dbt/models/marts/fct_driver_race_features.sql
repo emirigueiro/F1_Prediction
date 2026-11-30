@@ -37,12 +37,36 @@ base as (
         r.points,
         r.is_dnf,
         r.is_podium,
-        r.is_winner
+        r.is_winner,
+        false as is_upcoming
 
     from results as r
     left join qualifying as q
         on r.race_id = q.race_id
         and r.driver_id = q.driver_id
+
+    union all
+
+    -- La próxima carrera pasa por EXACTAMENTE las mismas ventanas que el histórico
+    select
+        result_id,
+        race_id,
+        season,
+        race_round,
+        race_date,
+        driver_id,
+        constructor_id,
+        circuit_id,
+        grid_position,
+        qualifying_position,
+        gap_to_pole_seconds,
+        finish_position,
+        points,
+        is_dnf,
+        is_podium,
+        is_winner,
+        true as is_upcoming
+    from {{ ref('int_upcoming_entries') }}
 
 ),
 
@@ -120,7 +144,9 @@ select
     -- targets: lo que queremos predecir (NO usar como features)
     b.is_winner,
     b.is_podium,
-    b.finish_position
+    b.finish_position,
+
+    b.is_upcoming
 
 from base as b
 inner join driver_form as d
